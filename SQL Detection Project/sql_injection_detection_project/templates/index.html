@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 SQL Injection Detection System - B.Tech Project</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            --secondary-gradient: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            --text-dark: #333;
+            --text-light: #fff;
+            --bg-light: rgba(255, 255, 255, 0.98);
+            --border-color: #e0e0e0;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-strong: rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Prevent scrollbar from particles */
+            color: var(--text-dark);
+        }
+        
+        .main-container {
+            background: var(--bg-light);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px var(--shadow-strong);
+            width: 100%;
+            max-width: 480px;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            transform: translateY(0);
+            transition: transform 0.3s ease-out;
+        }
+        
+        .main-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #6a11cb, #2575fc, #6a11cb);
+            background-size: 200% 100%;
+            animation: gradient-shift 3s ease-in-out infinite;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+        
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        
+        .header p {
+            font-size: 1rem;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .form-group {
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 1.1rem 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+            color: var(--text-dark);
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 4px rgba(106, 17, 203, 0.1);
+            background: var(--text-light);
+        }
+        
+        .login-button {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--primary-gradient);
+            color: var(--text-light);
+            border: none;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .login-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .login-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-button .spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid var(--text-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .message {
+            padding: 1rem 1.2rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 8px var(--shadow-light);
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.95rem;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #6a11cb;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .login-link a:hover {
+            color: #2575fc;
+            text-decoration: underline;
+        }
+
+        /* SQL Injection Detection Modal */
+        .sql-injection-modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            animation: modalFadeIn 0.3s ease-out forwards;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--secondary-gradient);
+            color: var(--text-light);
+            padding: 3rem;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(255, 107, 107, 0.4);
+            text-align: center;
+            min-width: 450px;
+            max-width: 90vw;
+            animation: modalSlideIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        @keyframes modalSlideIn {
+            from { 
+                transform: translate(-50%, -70%);
+                opacity: 0;
+                scale: 0.8;
+            }
+            to { 
+                transform: translate(-50%, -50%);
+                opacity: 1;
+                scale: 1;
+            }
+        }
+        
+        .security-icon {
+            font-size: 4.5rem;
+            margin-bottom: 1.5rem;
+            animation: pulse 1.8s infinite cubic-bezier(0.4, 0, 0.6, 1);
+            filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.4));
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .modal-content h2 {
+            font-size: 2.2rem;
+            margin-bottom: 1.2rem;
+            text-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+        }
+        
+        .modal-content .alert-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-content .details {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1.2rem;
+            border-radius: 15px;
+            margin: 1.5rem 0;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            line-height: 1.6;
+        }
+        
+        .modal-close-btn {
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid var(--text-light);
+            color: var(--text-light);
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-close-btn:hover {
+            background: var(--text-light);
+            color: #ee5a24;
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.3);
+        }
+        
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+            opacity: 0;
+        }
+        
+        @keyframes float {
+            0% { 
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+            10% { 
+                opacity: 1;
+            }
+            90% { 
+                opacity: 1;
+            }
+            100% { 
+                transform: translateY(-100vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .main-container {
+                margin: 1.5rem;
+                padding: 2rem;
+                max-width: none;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .form-group input, .login-button {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+
+            .login-button .spinner {
+                width: 20px;
+                height: 20px;
+            }
+
+            .modal-content {
+                margin: 1rem;
+                min-width: auto;
+                padding: 2rem;
+            }
+
+            .security-icon {
+                font-size: 3.5rem;
+            }
+
+            .modal-content h2 {
+                font-size: 1.8rem;
+            }
+
+            .modal-content .alert-text {
+                font-size: 1.1rem;
+            }
+
+            .modal-close-btn {
+                padding: 0.8rem 2rem;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles Background -->
+    <div class="floating-particles" id="particles"></div>
+    
+    <div class="main-container">
+        <div class="header">
+            <h1>🔐 Secure Login</h1>
+            <!--<p>Access the SQL Injection Detection System Console</p>-->c
+        </div>
+                
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">👤 Username</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">🔑 Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="login-button" id="login-btn">
+                <span class="spinner" id="loading-spinner"></span>
+                <span id="btn-text">🚀 Access Console</span>
+            </button>
+
+            <div class="message" id="message"></div>
+        </form>
+
+        <div class="login-link">
+            <p>Don't have an account? <a href="/signup">Sign up here</a></p>
+            {% if show_admin_setup %}
+            <p style="margin-top: 1rem; color: #ff6b6b; font-weight: 600;">
+                🔧 <a href="/create_first_admin" style="color: #ff6b6b; text-decoration: underline;">Create First Admin</a> - No admin user exists yet
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- SQL Injection Detection Modal -->
+    <div id="sql-injection-modal" class="sql-injection-modal">
+        <div class="modal-content">
+            <div class="security-icon">🛡️</div>
+            <h2>⚠️ SECURITY ALERT ⚠️</h2>
+            <div class="alert-text">SQL INJECTION DETECTED!</div>
+            <div class="details" id="injection-details">
+                Malicious pattern detected in your input. Access has been denied for security reasons.
+            </div>
+            <p style="font-size: 0.95rem; opacity: 0.9; margin: 1.5rem 0;">
+                🤖 <strong>ML Detection System:</strong> Our machine learning model has identified potential SQL injection patterns in your login attempt.
+            </p>
+            <button class="modal-close-btn" onclick="closeSQLInjectionModal()">
+                🔒 Understood - Try Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 40; // Increased particle count
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 4 + 3; // Size between 3px and 7px
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's'; // Longer duration
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialize particles
+        createParticles();
+
+        // Show SQL Injection Detection Modal
+        function showSQLInjectionModal(details) {
+            const modal = document.getElementById('sql-injection-modal');
+            const detailsElement = document.getElementById('injection-details');
+            
+            detailsElement.textContent = details || 'Malicious SQL injection pattern detected in your input. Access denied for security reasons.';
+            modal.style.display = 'block';
+            
+            // Clear form fields for security
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            // Reset button state
+            resetLoginButton();
+            
+            // Auto-close after 10 seconds
+            setTimeout(() => {
+                if (modal.style.display === 'block') {
+                    closeSQLInjectionModal();
+                }
+            }, 10000);
+        }
+
+        // Close SQL Injection Modal
+        function closeSQLInjectionModal() {
+            const modal = document.getElementById('sql-injection-modal');
+            modal.style.display = 'none';
+        }
+
+        // Show regular message
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // Reset login button to normal state
+        function resetLoginButton() {
+            const btn = document.getElementById('login-btn');
+            const spinner = document.getElementById('loading-spinner');
+            const btnText = document.getElementById('btn-text');
+            
+            btn.disabled = false;
+            spinner.style.display = 'none';
+            btnText.textContent = '🚀 Access Console';
+        }
+
+        // Set login button to loading state
+        function setLoadingState() {
+            const btn = document.getElementById('login-btn');
+            const spinner = document.getElementById('loading-spinner');
+            const btnText = document.getElementById('btn-text');
+            
+            btn.disabled = true;
+            spinner.style.display = 'inline-block';
+            btnText.textContent = 'Analyzing Input...';
+        }
+
+        // Handle form submission
+        document.getElementById('login-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            // Basic validation
+            if (!username || !password) {
+                showMessage('❌ Please enter both username and password', 'error');
+                return;
+            }
+            
+            // Set loading state
+            setLoadingState();
+            
+            // Hide any existing messages
+            document.getElementById('message').style.display = 'none';
+            
+            console.log('🔍 Attempting login for:', username);
+            
+            // Send login request
+            fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('📥 Server response:', data);
+                
+                if (data.status === 'blocked') {
+                    // SQL Injection detected
+                    console.log('🚨 SQL Injection blocked:', data.details);
+                    showSQLInjectionModal(data.details || data.message);
+                    
+                } else if (data.status === 'success') {
+                    // Successful login
+                    console.log('✅ Login successful, redirecting...');
+                    showMessage(data.message, 'success');
+                    
+                    // Redirect after a brief delay
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1500);
+                    
+                } else if (data.status === 'error') {
+                    // Authentication failed
+                    console.log('❌ Login failed:', data.message);
+                    showMessage(data.message, 'error');
+                    resetLoginButton();
+                }
+            })
+            .catch(error => {
+                console.error('💥 Request failed:', error);
+                showMessage('❌ Connection error. Please try again.', 'error');
+                resetLoginButton();
+            });
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('sql-injection-modal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeSQLInjectionModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeSQLInjectionModal();
+            }
+        });
+
+        console.log('🔐 SQL Injection Detection System initialized');
+        console.log('🧪 Try these SQL injection patterns to test the system:');
+        console.log("   - ' OR '1'='1");
+        console.log("   - admin'--");
+        console.log("   - ' OR 1=1--");
+        console.log("   - '; DROP TABLE users; --");
+    </script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Sign Up - SQL Injection Detection System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            --text-dark: #333;
+            --text-light: #fff;
+            --bg-light: rgba(255, 255, 255, 0.98);
+            --border-color: #e0e0e0;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-strong: rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Prevent scrollbar from particles */
+            color: var(--text-dark);
+        }
+
+        .main-container {
+            background: var(--bg-light);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px var(--shadow-strong);
+            width: 100%;
+            max-width: 480px;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            transform: translateY(0);
+            transition: transform 0.3s ease-out;
+        }
+
+        .main-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #6a11cb, #2575fc, #6a11cb);
+            background-size: 200% 100%;
+            animation: gradient-shift 3s ease-in-out infinite;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1.1rem 1.2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+            color: var(--text-dark);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 4px rgba(106, 17, 203, 0.1);
+            background: var(--text-light);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem 1.2rem;
+            background: #f0f4f8;
+            border-radius: 12px;
+            border: 1px solid #e0e6ed;
+            box-shadow: 0 2px 8px var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-group:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            appearance: none; /* Hide default checkbox */
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid #6a11cb;
+            border-radius: 6px;
+            margin-right: 0.8rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .checkbox-group input[type="checkbox"]:checked {
+            background-color: #6a11cb;
+            border-color: #6a11cb;
+        }
+
+        .checkbox-group input[type="checkbox"]:checked::after {
+            content: '✔';
+            color: white;
+            font-size: 14px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: 500;
+            color: #495057;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .signup-button {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--primary-gradient);
+            color: var(--text-light);
+            border: none;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .signup-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .signup-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .signup-button .spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid var(--text-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 1rem 1.2rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 8px var(--shadow-light);
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.95rem;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #6a11cb;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .login-link a:hover {
+            color: #2575fc;
+            text-decoration: underline;
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+            opacity: 0;
+        }
+        
+        @keyframes float {
+            0% { 
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+            10% { 
+                opacity: 1;
+            }
+            90% { 
+                opacity: 1;
+            }
+            100% { 
+                transform: translateY(-100vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .main-container {
+                margin: 1.5rem;
+                padding: 2rem;
+                max-width: none;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .form-group input, .signup-button {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+
+            .signup-button .spinner {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles Background -->
+    <div class="floating-particles" id="particles"></div>
+
+    <div class="main-container">
+        <div class="header">
+            <h1>📝 Create Account</h1>
+            <!-- <p>Join the SQL Injection Detection System</p> -->
+        </div>
+
+            <form id="signup-form">
+                <div class="form-group">
+                    <label for="username">👤 Username</label>
+                    <input type="text" id="username" name="username" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">🔑 Password</label>
+                    <input type="password" id="password" name="password" required autocomplete="new-password">
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="request_admin" name="request_admin">
+                    <label for="request_admin">Request admin permission</label>
+                </div>
+
+                <button type="submit" class="signup-button" id="signup-btn">
+                    <span class="spinner" id="loading-spinner"></span>
+                    <span id="btn-text">🚀 Create Account</span>
+                </button>
+
+            <div class="message" id="message"></div>
+            </form>
+
+            <div class="login-link">
+                <p>Already have an account? <a href="/">Login here</a></p>
+            </div>
+        </div>
+
+        <script>
+            // Create floating particles
+            function createParticles() {
+                const particlesContainer = document.getElementById('particles');
+                const particleCount = 40; // Increased particle count
+
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    const size = Math.random() * 4 + 3; // Size between 3px and 7px
+                    particle.style.width = size + 'px';
+                    particle.style.height = size + 'px';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 15 + 's';
+                    particle.style.animationDuration = (Math.random() * 10 + 15) + 's'; // Longer duration
+                    particlesContainer.appendChild(particle);
+                }
+            }
+
+            // Initialize particles
+            createParticles();
+
+            // Show message
+            function showMessage(text, type) {
+                const messageEl = document.getElementById('message');
+                messageEl.textContent = text;
+                messageEl.className = `message ${type}`;
+                messageEl.style.display = 'block';
+
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    messageEl.style.display = 'none';
+                }, 5000);
+            }
+
+            // Reset signup button to normal state
+            function resetSignupButton() {
+                const btn = document.getElementById('signup-btn');
+                const spinner = document.getElementById('loading-spinner');
+                const btnText = document.getElementById('btn-text');
+
+                btn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.textContent = '🚀 Create Account';
+            }
+
+            // Set signup button to loading state
+            function setLoadingState() {
+                const btn = document.getElementById('signup-btn');
+                const spinner = document.getElementById('loading-spinner');
+                const btnText = document.getElementById('btn-text');
+
+                btn.disabled = true;
+                spinner.style.display = 'inline-block';
+                btnText.textContent = 'Creating Account...';
+            }
+
+            // Handle form submission
+            document.getElementById('signup-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value.trim();
+                const requestAdmin = document.getElementById('request_admin').checked;
+
+                // Basic validation
+                if (!username || !password) {
+                    showMessage('❌ Please enter both username and password', 'error');
+                    return;
+                }
+
+                // Set loading state
+                setLoadingState();
+
+                // Hide any existing messages
+                document.getElementById('message').style.display = 'none';
+
+                console.log('📝 Creating account for:', username);
+
+                // Send signup request
+                fetch('/create_user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&request_admin=${requestAdmin}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('📥 Server response:', data);
+
+                    if (data.status === 'success') {
+                        // Successful signup
+                        console.log('✅ Account created successfully');
+                        showMessage(data.message, 'success');
+
+                        // Redirect to login after a brief delay
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 2000);
+
+                    } else if (data.status === 'error') {
+                        // Signup failed
+                        console.log('❌ Signup failed:', data.message);
+                        showMessage(data.message, 'error');
+                        resetSignupButton();
+                    }
+                })
+                .catch(error => {
+                    console.error('💥 Request failed:', error);
+                    showMessage('❌ Connection error. Please try again.', 'error');
+                    resetSignupButton();
+                });
+            });
+
+            console.log('📝 Signup page initialized');
+        </script>
+    </body>
+</html>

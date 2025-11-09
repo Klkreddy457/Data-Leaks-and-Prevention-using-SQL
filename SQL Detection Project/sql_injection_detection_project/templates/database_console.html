@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🗄️ Database Console - SQL Injection Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            color: #00ff41;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #00ff41;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 255, 65, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .admin-dashboard-btn {
+            background: #00ff41;
+            color: #000;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 255, 65, 0.3);
+        }
+
+        .admin-dashboard-btn:hover {
+            box-shadow: 0 0 15px #00ff41;
+            transform: scale(1.05);
+        }
+        
+        .header h1 {
+            color: #00ff41;
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px #00ff41;
+            margin: 0;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-badge {
+            background: rgba(0, 255, 65, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid #00ff41;
+            font-size: 0.9rem;
+        }
+        
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: #ff3742;
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
+        }
+        
+        .main-content {
+            display: flex;
+            height: calc(100vh - 80px);
+        }
+        
+        .console-container {
+            flex: 1;
+            background: #000;
+            padding: 1rem;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .console-output {
+            min-height: calc(100vh - 160px);
+            padding-bottom: 100px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .welcome-message {
+            color: #00ff41;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 5px #00ff41;
+        }
+        
+        .command-line {
+            margin: 0.5rem 0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        .prompt {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .command {
+            color: #74b9ff;
+            margin-left: 0.5rem;
+        }
+        
+        .result {
+            color: #00ff41;
+            margin: 0.5rem 0 1rem 0;
+            background: rgba(0, 255, 65, 0.05);
+            padding: 0.5rem;
+            border-left: 3px solid #00ff41;
+            white-space: pre-wrap;
+        }
+        
+        .error {
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.05);
+            border-left: 3px solid #ff4757;
+        }
+        
+        .success {
+            color: #2ed573;
+            background: rgba(46, 213, 115, 0.05);
+            border-left: 3px solid #2ed573;
+        }
+        
+        .table-result {
+            color: #00ff41;
+            overflow-x: auto;
+        }
+        
+        .table-result table {
+            border-collapse: collapse;
+            margin: 0.5rem 0;
+            min-width: 100%;
+        }
+        
+        .table-result th,
+        .table-result td {
+            border: 1px solid #00ff41;
+            padding: 0.5rem;
+            text-align: left;
+        }
+        
+        .table-result th {
+            background: rgba(0, 255, 65, 0.1);
+            color: #00ff41;
+            font-weight: bold;
+        }
+        
+        .input-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1a2e;
+            padding: 1rem 2rem;
+            border-top: 2px solid #00ff41;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .input-prompt {
+            color: #ff6b6b;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        .command-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            outline: none;
+            padding: 0.5rem;
+        }
+        
+        .execute-btn {
+            background: #00ff41;
+            color: #000;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .execute-btn:hover {
+            box-shadow: 0 0 15px #00ff41;
+            transform: scale(1.05);
+        }
+        
+        .execute-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .sidebar {
+            width: 350px;
+            background: #16213e;
+            padding: 1rem;
+            overflow-y: auto;
+            border-left: 2px solid #00ff41;
+        }
+
+        .sidebar h3 {
+            color: #00ff41;
+            margin-bottom: 1rem;
+            text-align: center;
+            text-shadow: 0 0 5px #00ff41;
+        }
+
+        .user-management {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(0, 255, 65, 0.05);
+            border: 1px solid #00ff41;
+            border-radius: 5px;
+        }
+
+        .user-management h4 {
+            color: #74b9ff;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ddd;
+            font-size: 0.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.3rem;
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid #00ff41;
+            border-radius: 3px;
+            color: #00ff41;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+
+        .checkbox-group label {
+            color: #ddd;
+            font-size: 0.8rem;
+            margin-bottom: 0;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 0.5rem;
+            background: #00ff41;
+            color: #000;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            box-shadow: 0 0 10px #00ff41;
+            transform: scale(1.02);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #ff3742;
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
+        }
+        
+        .quick-commands {
+            margin-bottom: 2rem;
+        }
+        
+        .command-btn {
+            display: block;
+            width: 100%;
+            background: rgba(0, 255, 65, 0.1);
+            color: #00ff41;
+            border: 1px solid #00ff41;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+        
+        .command-btn:hover {
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+        
+        .help-section {
+            margin-bottom: 2rem;
+        }
+        
+        .help-section h4 {
+            color: #74b9ff;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .help-section ul {
+            list-style: none;
+            font-size: 0.8rem;
+            color: #ddd;
+        }
+        
+        .help-section li {
+            margin-bottom: 0.3rem;
+            padding-left: 1rem;
+        }
+        
+        .help-section li:before {
+            content: ">";
+            color: #00ff41;
+            margin-right: 0.5rem;
+        }
+        
+        .typing-effect {
+            animation: typing 0.5s steps(20, end);
+        }
+        
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        .cursor-blink {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #00ff41;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00cc34;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                max-height: 200px;
+                order: -1;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🗄️ SQLite Database Console - Secure Access</h1>
+        </div>
+        <div class="user-info">
+            {% if is_admin %}
+            <a href="/admin_dashboard" class="admin-dashboard-btn">👑 Admin Dashboard</a>
+            {% endif %}
+            <div class="user-badge">
+                👤 {{ username }}{% if is_admin %} (Admin){% endif %}
+            </div>
+            <a href="/logout" class="logout-btn">🚪 Logout</a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="console-container">
+            <div class="console-output" id="console-output">
+                <div class="welcome-message">
+                    ════════════════════════════════════════════════════════════════
+                    🔐 SECURE DATABASE CONSOLE - B.Tech Project Demo
+                    ════════════════════════════════════════════════════════════════
+                    
+                    ✅ Authentication: SUCCESSFUL
+                    🛡️ SQL Injection Protection: ACTIVE
+                    👤 User: {{ username }}
+                    🕒 Session Started: <span id="session-time"></span>
+                    
+                    📝 Available Tables: users, employees, security_logs
+                    💡 Type SQL commands below or use the quick commands panel
+                    
+                    ════════════════════════════════════════════════════════════════
+                </div>
+                
+                <div class="command-line">
+                    <span class="prompt">sqlite></span>
+                    <span class="command">SELECT name FROM sqlite_master WHERE type='table';</span>
+                </div>
+                <div class="result success" id="initial-tables">
+                    Loading database schema...
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <h3>🚀 Quick Commands</h3>
+            
+            <div class="quick-commands">
+                <button class="command-btn" onclick="executeQuickCommand('SELECT * FROM users LIMIT 5;')">
+                    👥 Show Users
+                </button>
+                <button class="command-btn" onclick="executeQuickCommand('SELECT * FROM employees LIMIT 5;')">
+                    🏢 Show Employees
+                </button>
+                <button class="command-btn" onclick="executeQuickCommand('SELECT COUNT(*) as total_users FROM users;')">
+                    📊 Count Users
+                </button>
+                <button class="command-btn" onclick="executeQuickCommand('SELECT * FROM security_logs ORDER BY timestamp DESC LIMIT 10;')">
+                    🔍 Recent Logs
+                </button>
+                <button class="command-btn" onclick="executeQuickCommand('PRAGMA table_info(users);')">
+                    📋 Users Schema
+                </button>
+                <button class="command-btn" onclick="executeQuickCommand('CREATE TABLE test_table (id INTEGER PRIMARY KEY, name TEXT);')">
+                    🆕 Create Test Table
+                </button>
+            </div>
+
+            {% if is_admin %}
+            <div class="user-creation">
+                <h4>👤 Create Regular User</h4>
+                <div class="form-group">
+                    <label for="regular-username">Username:</label>
+                    <input type="text" id="regular-username" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="regular-password">Password:</label>
+                    <input type="password" id="regular-password" placeholder="Enter password">
+                </div>
+            <button class="action-btn" onclick="createRegularUser()">➕ Create Regular User</button>
+        </div>
+
+        <div class="user-creation">
+            <h4>👑 Create Admin User</h4>
+            <div class="form-group">
+                <label for="admin-username">Username:</label>
+                <input type="text" id="admin-username" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label for="admin-password">Password:</label>
+                <input type="password" id="admin-password" placeholder="Enter password">
+            </div>
+            <button class="action-btn" onclick="createAdminUser()">➕ Create Admin User</button>
+        </div>
+
+        <script>
+            function createRegularUser() {
+                const username = document.getElementById('regular-username').value.trim();
+                const password = document.getElementById('regular-password').value.trim();
+
+                if (!username || !password) {
+                    alert('Please enter both username and password for regular user.');
+                    return;
+                }
+
+                fetch('/create_user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&request_admin=false`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    if (data.status === 'success') {
+                        document.getElementById('regular-username').value = '';
+                        document.getElementById('regular-password').value = '';
+                    }
+                })
+                .catch(error => {
+                    alert('Error creating regular user: ' + error);
+                });
+            }
+
+            function createAdminUser() {
+                const username = document.getElementById('admin-username').value.trim();
+                const password = document.getElementById('admin-password').value.trim();
+
+                if (!username || !password) {
+                    alert('Please enter both username and password for admin user.');
+                    return;
+                }
+
+                fetch('/create_user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&is_admin=on`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    if (data.status === 'success') {
+                        document.getElementById('admin-username').value = '';
+                        document.getElementById('admin-password').value = '';
+                    }
+                })
+                .catch(error => {
+                    alert('Error creating admin user: ' + error);
+                });
+            }
+
+            function deleteUser() {
+                const username = document.getElementById('delete-username').value.trim();
+
+                if (!username) {
+                    alert('Please enter a username to delete.');
+                    return;
+                }
+
+                if (!confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
+                    return;
+                }
+
+                fetch('/delete_user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `username=${encodeURIComponent(username)}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    if (data.status === 'success') {
+                        document.getElementById('delete-username').value = '';
+                    }
+                })
+                .catch(error => {
+                    alert('Error deleting user: ' + error);
+                });
+            }
+        </script>
+
+            <div class="user-creation">
+                <h4>🗑️ Delete User</h4>
+                <div class="form-group">
+                    <label for="delete-username">Username:</label>
+                    <input type="text" id="delete-username" placeholder="Enter username to delete">
+                </div>
+                <button class="action-btn delete-btn" onclick="deleteUser()">🗑️ Delete User</button>
+            </div>
+            {% endif %}
+<!--             
+            <div class="help-section">
+                <h4>📚 SQL Commands:</h4>
+                <ul>
+                    <li>SELECT * FROM table;</li>
+                    <li>INSERT INTO table VALUES(...);</li>
+                    <li>UPDATE table SET column=value;</li>
+                    <li>DELETE FROM table WHERE condition;</li>
+                    <li>CREATE TABLE name (columns);</li>
+                    <li>DROP TABLE name;</li>
+                </ul>
+            </div>
+            
+            <div class="help-section">
+                <h4>🔧 System Commands:</h4>
+                <ul>
+                    <li>.tables (show all tables)</li>
+                    <li>.schema table (show structure)</li>
+                    <li>.quit (logout)</li>
+                </ul>
+            </div>
+            
+            <div class="help-section">
+                <h4>🛡️ Security Features:</h4>
+                <ul>
+                    <li>ML-powered injection detection</li>
+                    <li>Real-time threat monitoring</li>
+                    <li>Secure session management</li>
+                    <li>Audit logging enabled</li>
+                </ul>
+            </div> -->
+        </div>
+    </div>
+    
+    <div class="input-container">
+        <span class="input-prompt">sqlite></span>
+        <input type="text" class="command-input" id="command-input" placeholder="Enter SQL command..." autocomplete="off">
+        <button class="execute-btn" id="execute-btn" onclick="executeCommand()">Execute</button>
+    </div>
+
+    <script>
+        let commandHistory = [];
+        let historyIndex = -1;
+        
+        // Initialize session time
+        document.getElementById('session-time').textContent = new Date().toLocaleString();
+        
+        // Load initial table list
+        setTimeout(() => {
+            executeQuickCommand('SELECT name FROM sqlite_master WHERE type="table";', true);
+        }, 1000);
+        
+        // Focus on input
+        document.getElementById('command-input').focus();
+        
+        // Handle Enter key
+        document.getElementById('command-input').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                executeCommand();
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                navigateHistory('up');
+            } else if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                navigateHistory('down');
+            }
+        });
+        
+        function navigateHistory(direction) {
+            if (commandHistory.length === 0) return;
+            
+            if (direction === 'up') {
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                }
+            } else if (direction === 'down') {
+                if (historyIndex > 0) {
+                    historyIndex--;
+                } else {
+                    historyIndex = -1;
+                    document.getElementById('command-input').value = '';
+                    return;
+                }
+            }
+            
+            if (historyIndex >= 0) {
+                document.getElementById('command-input').value = commandHistory[commandHistory.length - 1 - historyIndex];
+            }
+        }
+        
+        function addToHistory(command) {
+            if (command.trim() && commandHistory[commandHistory.length - 1] !== command) {
+                commandHistory.push(command);
+                if (commandHistory.length > 50) {
+                    commandHistory.shift(); // Keep only last 50 commands
+                }
+            }
+            historyIndex = -1;
+        }
+        
+        function executeQuickCommand(command, isInitial = false) {
+            document.getElementById('command-input').value = command;
+            if (!isInitial) {
+                executeCommand();
+            } else {
+                // For initial table loading, execute silently
+                executeSQLCommand(command, true);
+            }
+        }
+        
+        function executeCommand() {
+            const input = document.getElementById('command-input');
+            const command = input.value.trim();
+            
+            if (!command) return;
+            
+            // Add to history
+            addToHistory(command);
+            
+            // Handle system commands
+            if (command.startsWith('.')) {
+                handleSystemCommand(command);
+                input.value = '';
+                return;
+            }
+            
+            // Execute SQL command
+            executeSQLCommand(command);
+            input.value = '';
+        }
+        
+        function handleSystemCommand(command) {
+            const output = document.getElementById('console-output');
+            
+            // Add command to output
+            const commandLine = document.createElement('div');
+            commandLine.className = 'command-line';
+            commandLine.innerHTML = `<span class="prompt">sqlite></span><span class="command">${escapeHtml(command)}</span>`;
+            output.appendChild(commandLine);
+            
+            const result = document.createElement('div');
+            result.className = 'result success';
+            
+            switch (command) {
+                case '.tables':
+                    executeSQLCommand('SELECT name FROM sqlite_master WHERE type="table";', false, true);
+                    return;
+                case '.quit':
+                    result.textContent = 'Logging out...';
+                    output.appendChild(result);
+                    setTimeout(() => window.location.href = '/logout', 1000);
+                    return;
+                case '.help':
+                    result.innerHTML = `
+Available commands:
+  .tables          Show all tables
+  .schema [table]  Show table schema
+  .quit           Logout from console
+  .help           Show this help
+
+SQL Commands:
+  SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER
+                    `;
+                    break;
+                default:
+                    if (command.startsWith('.schema ')) {
+                        const tableName = command.split(' ')[1];
+                        if (tableName) {
+                            executeSQLCommand(`PRAGMA table_info(${tableName});`, false, true);
+                            return;
+                        }
+                    }
+                    result.className = 'result error';
+                    result.textContent = `Unknown command: ${command}. Type .help for available commands.`;
+            }
+            
+            output.appendChild(result);
+            scrollToBottom();
+        }
+        
+        function executeSQLCommand(command, silent = false, isSystemCommand = false) {
+            const executeBtn = document.getElementById('execute-btn');
+            const output = document.getElementById('console-output');
+            
+            if (!silent) {
+                // Disable button during execution
+                executeBtn.disabled = true;
+                executeBtn.textContent = 'Executing...';
+                
+                // Add command to output
+                const commandLine = document.createElement('div');
+                commandLine.className = 'command-line';
+                commandLine.innerHTML = `<span class="prompt">sqlite></span><span class="command">${escapeHtml(command)}</span>`;
+                output.appendChild(commandLine);
+            }
+            
+            // Send request to server
+            fetch('/execute_sql', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `sql_command=${encodeURIComponent(command)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayResult(data, silent, isSystemCommand);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                if (!silent) {
+                    const errorResult = document.createElement('div');
+                    errorResult.className = 'result error';
+                    errorResult.textContent = `Connection error: ${error.message}`;
+                    output.appendChild(errorResult);
+                    scrollToBottom();
+                }
+            })
+            .finally(() => {
+                if (!silent) {
+                    // Re-enable button
+                    executeBtn.disabled = false;
+                    executeBtn.textContent = 'Execute';
+                    
+                    // Focus back on input
+                    document.getElementById('command-input').focus();
+                }
+            });
+        }
+        
+        function displayResult(data, silent = false, isSystemCommand = false) {
+            const output = document.getElementById('console-output');
+            const result = document.createElement('div');
+            
+            if (data.status === 'success') {
+                if (data.query_type === 'SELECT' && data.results && data.results.length > 0) {
+                    // Display table results
+                    result.className = 'table-result';
+                    result.appendChild(createTable(data.results, data.columns));
+                    
+                    if (!silent) {
+                        const summary = document.createElement('div');
+                        summary.className = 'result success';
+                        summary.textContent = data.message;
+                        output.appendChild(summary);
+                    }
+                } else {
+                    result.className = 'result success';
+                    result.textContent = data.message;
+                }
+                
+                // Special handling for initial table loading
+                if (silent && data.results) {
+                    const initialTablesElement = document.getElementById('initial-tables');
+                    if (initialTablesElement) {
+                        initialTablesElement.className = 'result success';
+                        if (data.results.length > 0) {
+                            const tableNames = data.results.map(row => row.name || Object.values(row)[0]).join(', ');
+                            initialTablesElement.textContent = `Available tables: ${tableNames}`;
+                        } else {
+                            initialTablesElement.textContent = 'No tables found in database.';
+                        }
+                    }
+                    return;
+                }
+            } else {
+                result.className = 'result error';
+                result.textContent = data.message;
+            }
+            
+            if (!silent) {
+                output.appendChild(result);
+                scrollToBottom();
+            }
+        }
+        
+        function createTable(data, columns) {
+            const table = document.createElement('table');
+            
+            // Create header
+            const thead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+            columns.forEach(column => {
+                const th = document.createElement('th');
+                th.textContent = column;
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+            
+            // Create body
+            const tbody = document.createElement('tbody');
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                columns.forEach(column => {
+                    const td = document.createElement('td');
+                    td.textContent = row[column] || '';
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            
+            return table;
+        }
+        
+        function scrollToBottom() {
+            const output = document.getElementById('console-output');
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function escapeHtml(unsafe) {
+    return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+        
+        // Auto-scroll to bottom when new content is added
+        const observer = new MutationObserver(() => {
+            scrollToBottom();
+        });
+        
+        observer.observe(document.getElementById('console-output'), {
+            childList: true,
+            subtree: true
+        });
+        
+        // Add some visual feedback for typing
+        let typingTimer;
+        document.getElementById('command-input').addEventListener('input', function() {
+            this.classList.add('typing-effect');
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => {
+                this.classList.remove('typing-effect');
+            }, 500);
+        });
+        
+        // Console startup message with typing effect
+        setTimeout(() => {
+            console.log('🗄️ Database Console initialized');
+            console.log('💡 Available commands: SELECT, INSERT, UPDATE, DELETE, CREATE, DROP');
+            console.log('🔧 System commands: .tables, .schema, .help, .quit');
+            console.log('⬆️⬇️ Use arrow keys to navigate command history');
+        }, 1500);
+        
+        // Add blinking cursor effect to prompt
+        setInterval(() => {
+            const prompts = document.querySelectorAll('.input-prompt');
+            prompts.forEach(prompt => {
+                prompt.classList.toggle('cursor-blink');
+            });
+        }, 1000);
+        
+        console.log('🔐 Secure Database Console - B.Tech Project Demo');
+        console.log('👤 User: {{ username }}');
+        console.log('🛡️ ML-powered SQL injection protection active');
+    </script>
+</body>
+</html>

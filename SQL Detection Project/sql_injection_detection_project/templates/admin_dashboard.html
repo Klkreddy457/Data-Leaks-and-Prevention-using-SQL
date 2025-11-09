@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SQL Injection Detection System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            --secondary-bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --header-bg: linear-gradient(135deg, #28a745, #218838); /* Green for success/approval */
+            --stats-bg: linear-gradient(135deg, #007bff, #0056b3); /* Blue for info/stats */
+            --approve-btn-bg: linear-gradient(135deg, #28a745, #218838);
+            --deny-btn-bg: linear-gradient(135deg, #dc3545, #c82333);
+            --text-dark: #343a40;
+            --text-muted: #6c757d;
+            --border-color: #e9ecef;
+            --shadow-light: rgba(0, 0, 0, 0.05);
+            --shadow-medium: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background: var(--primary-bg);
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+        }
+        .dashboard-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 15px 35px var(--shadow-medium);
+            padding: 30px;
+            margin: 30px auto;
+            max-width: 1200px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .header-section {
+            background: var(--header-bg);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        .header-section h2 {
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        .header-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .request-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .request-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--shadow-medium);
+        }
+        .request-card h5 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+        .request-card small {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .request-card .text-primary {
+            color: #007bff !important;
+            font-weight: 500;
+        }
+        .btn-approve, .btn-deny {
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .btn-approve {
+            background: var(--approve-btn-bg);
+        }
+        .btn-approve:hover {
+            background: linear-gradient(135deg, #218838, #28a745);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        .btn-deny {
+            background: var(--deny-btn-bg);
+        }
+        .btn-deny:hover {
+            background: linear-gradient(135deg, #c82333, #dc3545);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        .stats-card {
+            background: var(--stats-bg);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        .stats-card h4 {
+            font-weight: 600;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+        .stats-card h2 {
+            font-weight: 700;
+            font-size: 3rem;
+        }
+        .navbar {
+            background: #2c3e50 !important; /* Darker, modern navy */
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: white !important;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-brand .fas {
+            font-size: 1.8rem;
+            margin-right: 10px;
+            color: #28a745; /* Green accent */
+        }
+        .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            margin-left: 15px;
+            transition: color 0.3s ease;
+        }
+        .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+            color: white !important;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        .navbar-nav .nav-link .fas {
+            margin-right: 6px;
+        }
+        .user-info {
+            background: rgba(40, 167, 69, 0.1); /* Lighter green tint */
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(40, 167, 69, 0.2);
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+        .user-info strong {
+            color: var(--text-dark);
+        }
+        .user-info .badge {
+            font-size: 0.9rem;
+            padding: 0.6em 0.9em;
+            border-radius: 5px;
+            background-color: #28a745 !important;
+        }
+        .no-requests-message {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 4px 15px var(--shadow-light);
+            margin-top: 30px;
+        }
+        .no-requests-message .fas {
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        .no-requests-message h4 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+        .no-requests-message p {
+            color: var(--text-muted);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.4rem;
+            }
+            .navbar-nav {
+                margin-top: 15px;
+            }
+            .navbar-nav .nav-link {
+                margin-left: 0;
+                margin-bottom: 5px;
+            }
+            .header-section h2 {
+                font-size: 1.8rem;
+            }
+            .header-section p {
+                font-size: 1rem;
+            }
+            .stats-card h2 {
+                font-size: 2.5rem;
+            }
+            .request-card {
+                padding: 20px;
+            }
+            .request-card .col-md-5, .request-card .col-md-7 {
+                text-align: center;
+            }
+            .request-card .col-md-7 {
+                margin-top: 15px;
+            }
+            .btn-approve, .btn-deny {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt"></i>
+                SQLIDS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="{{ url_for('database_console') }}">
+                        <i class="fas fa-database"></i>Database Console
+                    </a>
+                    <a class="nav-link active" href="{{ url_for('admin_dashboard') }}">
+                        <i class="fas fa-user-shield"></i>Admin Dashboard
+                    </a>
+                    <a class="nav-link" href="{{ url_for('logout') }}">
+                        <i class="fas fa-sign-out-alt"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-container">
+            <div class="header-section">
+                <h2><i class="fas fa-user-shield me-2"></i>Admin Dashboard</h2>
+                <p class="mb-0">Manage user approvals and admin permission requests</p>
+            </div>
+
+            <div class="user-info">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <strong>Logged in as:</strong> {{ username }}
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <strong>Role:</strong> <span class="badge bg-success">Administrator</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <h4><i class="fas fa-clock me-2"></i>Pending Requests</h4>
+                <h2>{{ requests|length if requests else 0 }}</h2>
+            </div>
+
+            {% if requests %}
+                <h4 class="mb-4"><i class="fas fa-list me-2"></i>Pending Requests</h4>
+                <div id="requests-container">
+                    {% for request in requests %}
+                    <div class="request-card" id="request-{{ request.id }}">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="mb-1">{{ request.username }}</h5>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    Requested: {{ request.requested_at }}
+                                </small>
+                                <br>
+                                <small class="text-primary">
+                                    <i class="fas fa-tag me-1"></i>
+                                    {% if request.request_type == 'user_approval' %}
+                                        User Account Approval
+                                    {% else %}
+                                        Admin Permission Request
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                                {% if request.request_type == 'user_approval' %}
+                                    <button class="btn btn-approve me-2" onclick="approveUser({{ request.id }})">
+                                        <i class="fas fa-check me-1"></i>Approve User
+                                    </button>
+                                    <button class="btn btn-deny" onclick="denyUser({{ request.id }})">
+                                        <i class="fas fa-times me-1"></i>Deny User
+                                    </button>
+                                {% else %}
+                                    <button class="btn btn-approve me-2" onclick="approveRequest({{ request.id }})">
+                                        <i class="fas fa-check me-1"></i>Approve Admin
+                                    </button>
+                                    <button class="btn btn-deny" onclick="denyRequest({{ request.id }})">
+                                        <i class="fas fa-times me-1"></i>Deny Admin
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-requests-message">
+                    <i class="fas fa-check-circle fa-4x mb-3"></i>
+                    <h4>No Pending Requests</h4>
+                    <p class="text-muted">All user approvals and admin permission requests have been processed.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function approveRequest(requestId) {
+            if (confirm('Are you sure you want to approve this admin permission request?')) {
+                fetch('/approve_request/' + requestId, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    if (data.status === 'success') {
+                        alert(data.message);
+                        document.getElementById('request-' + requestId).remove();
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Error:', error);
+                    alert('An error occurred while processing the request.');
+                });
+            }
+        }
+
+        function denyRequest(requestId) {
+            if (confirm('Are you sure you want to deny this admin permission request?')) {
+                fetch('/deny_request/' + requestId, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    if (data.status === 'success') {
+                        alert(data.message);
+                        document.getElementById('request-' + requestId).remove();
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Error:', error);
+                    alert('An error occurred while processing the request.');
+                });
+            }
+        }
+
+        function approveUser(userId) {
+            if (confirm('Are you sure you want to approve this user account?')) {
+                fetch('/approve_user/' + userId, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    if (data.status === 'success') {
+                        alert(data.message);
+                        document.getElementById('request-' + userId).remove();
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Error:', error);
+                    alert('An error occurred while processing the request.');
+                });
+            }
+        }
+
+        function denyUser(userId) {
+            if (confirm('Are you sure you want to deny this user account?')) {
+                fetch('/deny_user/' + userId, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    if (data.status === 'success') {
+                        alert(data.message);
+                        document.getElementById('request-' + userId).remove();
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Error:', error);
+                    alert('An error occurred while processing the request.');
+                });
+            }
+        }
+    </script>
+</body>
+</html>
